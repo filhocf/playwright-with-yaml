@@ -77,7 +77,12 @@ test('a failing Maestro assertion exits 1 and is reported in JUnit', async () =>
   const junit = path.join(dir, 'out', 'falha.xml');
   const r = await run(flow, '--junit', junit);
   assert.strictEqual(r.status, 1, r.stdout + r.stderr);
-  assert.match(fs.readFileSync(junit, 'utf8'), /failures="1"/);
+  const xml = fs.readFileSync(junit, 'utf8');
+  assert.match(xml, /failures="1"/);
+  // Playwright colours its error messages; ANSI escapes are not valid XML 1.0 and leave "[2m" noise
+  assert.doesNotMatch(xml, /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/, 'control character in JUnit');
+  assert.doesNotMatch(xml, /\[\d+(;\d+)*m/, 'ANSI colour code left in JUnit');
+  assert.match(xml, /Timeout 1500ms exceeded/);
 });
 
 test('native confirm() is accepted in a Maestro flow (Maestro web cannot do this)', async () => {

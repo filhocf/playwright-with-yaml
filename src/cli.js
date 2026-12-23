@@ -42,8 +42,12 @@ function collect(targets) {
   return files;
 }
 
+// ANSI colour sequences (Playwright colours its errors) and other C0 controls are not valid in XML 1.0
+const ANSI = /\u001b\[[0-9;?]*[ -\/]*[@-~]/g;
+const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g;
+
 function xml(s) {
-  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return String(s).replace(ANSI, '').replace(CONTROL, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function writeJunit(file, results) {
